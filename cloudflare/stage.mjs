@@ -116,6 +116,23 @@ if (fs.existsSync(path.join(tuleva, "turuylevaade.html"))) {
   console.log("::warning::turuylevaade.html puudub — seppo.ai/tuleva/ avaleht puudub");
 }
 
+// Külastusstatistika: sama beacon nagu seppoai repo cloudflare/build.mjs-is (hoia need ühesugused).
+// POST /_s läheb seppo.ai põhi-Workerile (repo seppoai, src/stats.js), mis salvestab D1-sse.
+// Ei saadeta, kui brauser annab Global Privacy Control või Do Not Track signaali.
+const BEACON = `<script>(function(){if(navigator.globalPrivacyControl||navigator.doNotTrack==="1"||window.doNotTrack==="1")return;function s(){try{var d=JSON.stringify({p:location.pathname,r:document.referrer,q:location.search});if(!navigator.sendBeacon||!navigator.sendBeacon("/_s",d))fetch("/_s",{method:"POST",body:d,keepalive:true})}catch(e){}}if(document.prerendering)document.addEventListener("prerenderingchange",s,{once:true});else s()})();</script>`;
+let beaconed = 0;
+for (const f of fs.readdirSync(OUT, { recursive: true })) {
+  const file = path.join(OUT, f);
+  if (!/\.html?$/i.test(f) || !fs.statSync(file).isFile()) continue;
+  const html = fs.readFileSync(file, "utf8");
+  if (html.includes('sendBeacon("/_s"')) continue;
+  const i = html.lastIndexOf("</body>");
+  if (i < 0) continue;
+  fs.writeFileSync(file, html.slice(0, i) + BEACON + html.slice(i));
+  beaconed++;
+}
+console.log(`statistika-beacon: ${beaconed} lehte`);
+
 // tuleva/ is working data, not meant for search results (kihlveod/tuleva.html stays indexable).
 fs.writeFileSync(path.join(OUT, "_headers"), "/tuleva/*\n  X-Robots-Tag: noindex, nofollow\n");
 
