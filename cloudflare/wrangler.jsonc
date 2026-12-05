@@ -4,7 +4,8 @@
   "name": "seppo-ai-kihlveod",
   "main": "worker.js",
   "compatibility_date": "2026-10-01",
-  "workers_dev": true,
+  // Ainult seppo.ai teekonnad; *.workers.dev aadressi pole (vältimaks duplikaatsisu).
+  "workers_dev": false,
   // Kaitse: `wrangler deploy` väljaspool GitHub Actionsit katkeb (kohalikud aruanded on vanad).
   "build": { "command": "node ci-only.mjs" },
   "routes": [
